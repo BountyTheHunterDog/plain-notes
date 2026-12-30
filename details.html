@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Blocks every network request from this page: nothing can be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Web view details</title>
+<style>body{font:17px/1.4 sans-serif;margin:1.2em}dt{font-weight:bold;margin-top:.7em}dd{margin:0;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<h1>Web view details</h1>
+<p>Shows the type, lifetime and field names only. The token and personal values are not shown, stored or sent.</p>
+<dl id="out"></dl>
+<script>
+var out = document.getElementById('out');
+function row(k, v) {
+  var a = document.createElement('dt'), b = document.createElement('dd');
+  a.textContent = k; b.textContent = v; out.appendChild(a); out.appendChild(b);
+}
+function decode(part) {
+  var s = part.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return JSON.parse(atob(s));
+}
+function hours(sec) { return (Math.round(sec / 360) / 10) + ' hours'; }
+(function () {
+  var b = window.pugpigBridgeService;
+  if (!b || typeof b.authorisationStatus !== 'function') { row('App functions available', 'NO'); return; }
+  try {
+    var s = JSON.parse(b.authorisationStatus());
+    row('Subscription state', s.state === 'active' ? 'active' : 'not active');
+    row('User info field names', Object.keys(s.userInfo || {}).join(', ') || 'none');
+    var t = typeof s.token === 'string' ? s.token : '';
+    row('Token present', t ? 'YES' : 'NO');
+    if (!t) return;
+    var p = t.split('.'), c = null;
+    if (p.length === 3) { try { c = decode(p[1]); } catch (e) { c = null; } }
+    row('Token has readable contents', c ? 'YES' : 'NO');
+    if (!c) return;
+    row('Field names in token', Object.keys(c).join(', '));
+    row('Issuer', String(c.iss || '-'));
+    row('Audience', [].concat(c.aud || '-').join(', '));
+    row('Allowed scopes', [].concat(c.scope || c.scp || '-').join(', '));
+    var from = c.iat || c.nbf;
+    row('Lifetime', c.exp && from ? hours(c.exp - from) : '-');
+    row('Still valid now', c.exp ? (c.exp * 1000 > Date.now() ? 'YES' : 'NO') : '-');
+    row('Contains an email field', /"email"/.test(JSON.stringify(c)) ? 'YES' : 'NO');
+  } catch (e) { row('Error', e.name); }
+})();
+</script>
+</body>
+</html>
