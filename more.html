@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Web view check 2</title>
+<style>body{font:20px/1.5 sans-serif;margin:2em}dt{font-weight:bold;margin-top:1em}dd{margin:0}</style>
+</head>
+<body>
+<h1>Web view check 2</h1>
+<p>Shows counts and yes or no only. No value is shown or stored.</p>
+<dl id="out"></dl>
+<script>
+// Default: counts only, nothing leaves the page.
+// "#browser" / "#browser-control": opens the app owner's own status address once
+// in the phone's browser, with the signed-in value / a made-up value.
+(function () {
+  var out = document.getElementById('out'), b = window.pugpigBridgeService;
+  function row(k, v) {
+    var a = document.createElement('dt'), d = document.createElement('dd');
+    a.textContent = k; d.textContent = v; out.appendChild(a); out.appendChild(d);
+  }
+  function count(name) {
+    try { return JSON.parse(b[name]())[name].length + ' item(s)'; } catch (e) { return 'NO (' + e.name + ')'; }
+  }
+  if (!b || typeof b.authorisationStatus !== 'function') { row('App functions available', 'NO'); return; }
+  row('Page address', location.origin);
+  var h = location.hash;
+  if (h === '#browser' || h === '#browser-control') {
+    var t = 'made-up-value';
+    if (h === '#browser') {
+      try { t = JSON.parse(b.authorisationStatus()).token; } catch (e) { t = ''; }
+      if (!t) { row('Signed in', 'NO'); return; }
+    }
+    row('Opening the browser with', h === '#browser' ? 'the test account value' : 'a made-up value');
+    setTimeout(function () {
+      b.openBrowser(JSON.stringify('https://news.uk.cityam.com/subs/flip_pay_subs/verify_subscription/?token=' + encodeURIComponent(t)));
+    }, 3000);
+    return;
+  }
+  row('Reading history readable', count('readStories'));
+  row('Saved stories readable', count('savedStories'));
+  var p = '';
+  try { p = JSON.parse(b.pushUserIdentifier()); } catch (e) { p = ''; }
+  row('Push ID present', p ? 'YES' : 'NO');
+})();
+</script>
+</body>
+</html>
