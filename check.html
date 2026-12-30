@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Blocks every network request from this page: nothing can be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Web view check</title>
+<style>body{font:20px/1.5 sans-serif;margin:2em}dt{font-weight:bold;margin-top:1em}dd{margin:0}</style>
+</head>
+<body>
+<h1>Web view check</h1>
+<p>Shows yes or no only. No value is shown, stored or sent.</p>
+<dl>
+<dt>Page address</dt><dd id="origin">-</dd>
+<dt>App functions available</dt><dd id="bridge">-</dd>
+<dt>Sign-in status readable</dt><dd id="status">-</dd>
+<dt>Sign-in token present</dt><dd id="token">-</dd>
+</dl>
+<script>
+function show(id, text) { document.getElementById(id).textContent = text; }
+show('origin', location.origin);
+var b = window.pugpigBridgeService;
+var available = !!b && typeof b.authorisationStatus === 'function';
+show('bridge', available ? 'YES' : 'NO');
+if (available) {
+  try {
+    var s = JSON.parse(b.authorisationStatus());
+    show('status', 'YES');
+    show('token', typeof s.token === 'string' && s.token.length > 0 ? 'YES' : 'NO');
+    s = null;
+  } catch (e) { show('status', 'NO (' + e.name + ')'); }
+}
+</script>
+</body>
+</html>
