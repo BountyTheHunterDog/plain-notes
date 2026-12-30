@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Web view status</title>
+</head>
+<body style="font:20px/1.5 sans-serif;margin:2em">
+<h1>Web view status</h1>
+<p id="m">Waiting.</p>
+<script>
+// Makes one request, to the app owner's own status address only, then stops.
+// "#control" sends a made-up value instead of the real one.
+(function () {
+  var m = document.getElementById('m');
+  var b = window.pugpigBridgeService;
+  if (!b || typeof b.authorisationStatus !== 'function') { m.textContent = 'App functions available: NO'; return; }
+  var control = location.hash === '#control', t = 'made-up-value';
+  if (!control) {
+    try { t = JSON.parse(b.authorisationStatus()).token; } catch (e) { t = ''; }
+    if (!t) { m.textContent = 'Not signed in.'; return; }
+  }
+  m.textContent = control ? 'Control: sending a made-up value.' : 'Sending the test account value.';
+  setTimeout(function () {
+    location.replace('https://news.uk.cityam.com/subs/flip_pay_subs/verify_subscription/?token=' + encodeURIComponent(t));
+  }, 4000);
+})();
+</script>
+</body>
+</html>
